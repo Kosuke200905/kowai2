@@ -1,0 +1,113 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Haunted Room</title>
+
+<style>
+
+body{
+margin:0;
+background:#000;
+color:white;
+font-family:sans-serif;
+text-align:center;
+}
+
+h1{
+margin:10px;
+}
+
+canvas{
+background:#111;
+border:3px solid #444;
+}
+
+#info{
+margin-top:10px;
+color:#aaa;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Haunted Room</h1>
+<p>矢印キーで逃げろ</p>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<div id="info"></div>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = {x:50,y:50,size:20,speed:4};
+let enemy = {x:500,y:300,size:25,speed:1.6};
+
+let keys = {};
+let gameOver=false;
+
+document.addEventListener("keydown",(e)=>{
+keys[e.key]=true;
+});
+
+document.addEventListener("keyup",(e)=>{
+keys[e.key]=false;
+});
+
+function update(){
+
+if(gameOver) return;
+
+if(keys["ArrowUp"]) player.y-=player.speed;
+if(keys["ArrowDown"]) player.y+=player.speed;
+if(keys["ArrowLeft"]) player.x-=player.speed;
+if(keys["ArrowRight"]) player.x+=player.speed;
+
+player.x=Math.max(0,Math.min(canvas.width-player.size,player.x));
+player.y=Math.max(0,Math.min(canvas.height-player.size,player.y));
+
+let dx=player.x-enemy.x;
+let dy=player.y-enemy.y;
+let dist=Math.sqrt(dx*dx+dy*dy);
+
+enemy.x+=enemy.speed*dx/dist;
+enemy.y+=enemy.speed*dy/dist;
+
+if(dist < player.size+enemy.size){
+gameOver=true;
+document.getElementById("info").innerText="GAME OVER";
+}
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="white";
+ctx.fillRect(player.x,player.y,player.size,player.size);
+
+ctx.fillStyle="purple";
+ctx.fillRect(enemy.x,enemy.y,enemy.size,enemy.size);
+
+}
+
+function loop(){
+update();
+draw();
+requestAnimationFrame(loop);
+}
+
+loop();
+
+</script>
+
+</body>
+</html>
+```
